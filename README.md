@@ -18,6 +18,45 @@ Solution: [SagaPattern.sln](SagaPattern.sln). Local dependencies: [compose.yaml]
 
 API scenario runners: [VS Code HTTP requests](src/Order.Api/Order.Api.http) and [Postman collection](SagaPattern.postman_collection.json).
 
+## Pull request assistant
+
+In VS Code, select **Saga PR Assistant** from the Copilot agent dropdown. Ask it
+to create a PR for an agreed set of changes, review a PR, or prepare a reviewed
+PR for merging. It needs authenticated GitHub tools with appropriate repository
+permissions; if they are unavailable, it will report the blocker. It does not
+approve PRs on behalf of a person and asks for explicit confirmation before
+each merge.
+
+The workspace agent is defined in [saga-pr.agent.md](.github/agents/saga-pr.agent.md).
+The shared [review guidance](.github/copilot-instructions.md) also guides
+GitHub Copilot code review. The [PR validation workflow](.github/workflows/pr-validation.yml)
+builds the solution and runs the in-memory tests on pull requests; it does not
+test live RabbitMQ or PostgreSQL integration.
+
+### GitHub setup
+
+Committing these files does **not** enable automatic reviews or enforce merge
+requirements. A repository administrator must configure them on GitHub:
+
+1. In **Settings > Rules > Rulesets**, create an active branch ruleset targeting
+   `main` and enable **Automatically request Copilot code review**. Enable
+   **Review new pushes** so updated PRs receive another review. Availability
+   depends on the repository and Copilot plan; reviews can incur usage charges.
+2. In branch protection or the ruleset, require a pull request, a human approval,
+   resolved review conversations, and the `Build and test` status check.
+   Configure protections to apply to administrators and avoid bypasses if
+   enforcement is required. GitHub prevents authors from approving their own
+   PRs, so arrange a separate human reviewer.
+3. Keep Copilot approvals disabled for this human-approval workflow. Copilot
+   review feedback is advisory and does not replace human approval.
+
+See GitHub's [automatic review setup](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review)
+and [branch protection documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+After enabling the settings and pushing these files, test with a small PR: check
+that Copilot reviews it, the validation check runs, a separate person approves,
+and the agent asks for confirmation before merging. Re-review new commits and
+verify all checks and approval apply to the current head.
+
 ## Architecture
 
 ```text
